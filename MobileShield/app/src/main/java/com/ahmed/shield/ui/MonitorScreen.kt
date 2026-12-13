@@ -66,7 +66,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val SECTIONS get() = listOf(tr("المايكروفون والكاميرا", "Microphone & camera"), tr("استهلاك البيانات", "Data usage"), tr("المكالمات", "Calls"), tr("الرسائل", "Messages"), tr("صلاحيات حساسة", "Sensitive permissions"), tr("سجل الاستخدام", "Usage history"), tr("تخزين التطبيقات", "App storage"), tr("آخر وصول للحساسات", "Last sensitive access"), tr("سجل الإشعارات", "Notification log"), tr("سجل النظام", "System log"), tr("الشبكة الخلوية", "Cellular network"))
+// Google Play edition has no call log or SMS access: those two sections are left out
+private val SECTION_IDS get() = (0..10).filter { !(com.ahmed.shield.BuildConfig.PLAY && (it == 2 || it == 3)) }
+private val ALL_SECTIONS get() = listOf(tr("المايكروفون والكاميرا", "Microphone & camera"), tr("استهلاك البيانات", "Data usage"), tr("المكالمات", "Calls"), tr("الرسائل", "Messages"), tr("صلاحيات حساسة", "Sensitive permissions"), tr("سجل الاستخدام", "Usage history"), tr("تخزين التطبيقات", "App storage"), tr("آخر وصول للحساسات", "Last sensitive access"), tr("سجل الإشعارات", "Notification log"), tr("سجل النظام", "System log"), tr("الشبكة الخلوية", "Cellular network"))
 private val dateFormat = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US)
 private fun formatDate(t: Long) = synchronized(dateFormat) { dateFormat.format(Date(t)) }
 
@@ -87,7 +89,8 @@ fun MonitorScreen() {
     Column(Modifier.fillMaxSize()) {
         HotspotBanner(tethering)
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp)) {
-            SECTIONS.forEachIndexed { i, label ->
+            SECTION_IDS.forEach { i ->
+                val label = ALL_SECTIONS[i]
                 FilterChip(
                     selected = section == i,
                     onClick = { section = i },

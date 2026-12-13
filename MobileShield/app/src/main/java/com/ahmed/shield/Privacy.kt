@@ -83,7 +83,11 @@ object Privacy {
         DomainGroup("galaxy_ai", setOf("bixbyllm.com"), false),
     )
 
+    // the Play edition may not block ads (Google Play VPN policy): its "Google ads" switch is left out
     val TARGETS
+        get() = ALL_TARGETS.filter { !(BuildConfig.PLAY && it.id == "google_ads") }
+
+    private val ALL_TARGETS
         get() = listOf(
             PrivacyTarget(
                 "link_windows", "Link to Windows",
@@ -153,7 +157,9 @@ object Privacy {
             ),
         )
 
-    private val byDomain: List<DomainGroup> get() = GROUPS
+    // Play edition: the ad group never blocks (Google Play VPN policy)
+    private val byDomain: List<DomainGroup> get() =
+        if (BuildConfig.PLAY) GROUPS.filter { it.id != "google_ads" } else GROUPS
 
     /** Ids of the domain groups currently blocked. */
     val enabled = MutableStateFlow<Set<String>>(emptySet())

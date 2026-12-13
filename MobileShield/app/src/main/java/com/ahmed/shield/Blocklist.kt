@@ -13,7 +13,24 @@ data class Source(val id: String, val name: String, val url: String)
 
 /** Ad / tracker domain lists, downloaded once and kept in a local file. */
 object Blocklist {
-    val SOURCES get() = listOf(
+    /**
+     * Google Play does not allow a VPN app to block other apps' ads, so the Play edition
+     * uses tracker and malware lists only. The full (GitHub) edition keeps the ad lists.
+     */
+    val SOURCES get() = if (BuildConfig.PLAY) PLAY_SOURCES else FULL_SOURCES
+
+    private val PLAY_SOURCES get() = listOf(
+        Source(
+            "easyprivacy", tr("EasyPrivacy (متتبعات)", "EasyPrivacy (trackers)"),
+            "https://easylist.to/easylist/easyprivacy.txt"
+        ),
+        Source(
+            "urlhaus", tr("URLhaus (برمجيات ضارة)", "URLhaus (malware)"),
+            "https://urlhaus.abuse.ch/downloads/hostfile/"
+        ),
+    )
+
+    private val FULL_SOURCES get() = listOf(
         Source(
             "adguard", "AdGuard DNS filter",
             "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt"

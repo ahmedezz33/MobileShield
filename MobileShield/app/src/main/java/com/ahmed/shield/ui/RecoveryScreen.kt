@@ -70,9 +70,12 @@ fun FilesScreen() {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 8.dp)) {
             FilterChip(part == 0, { part = 0 }, { Text(tr("الإتلاف", "Shred")) }, Modifier.padding(4.dp))
-            FilterChip(part == 1, { part = 1 }, { Text(tr("الاسترجاع", "Recover")) }, Modifier.padding(4.dp))
+            // recovery reads every folder, which needs all-files access: not in the Google Play edition
+            if (!com.ahmed.shield.BuildConfig.PLAY) {
+                FilterChip(part == 1, { part = 1 }, { Text(tr("الاسترجاع", "Recover")) }, Modifier.padding(4.dp))
+            }
         }
-        if (part == 0) ShredScreen() else RecoveryScreen()
+        if (part == 0 || com.ahmed.shield.BuildConfig.PLAY) ShredScreen() else RecoveryScreen()
     }
 }
 

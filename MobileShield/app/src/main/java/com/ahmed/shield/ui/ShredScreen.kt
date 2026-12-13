@@ -109,7 +109,7 @@ fun ShredScreen() {
         )
 
         SectionCard(tr("الصلاحيات", "Permissions")) {
-            AccessLine(allFiles, tr("الوصول إلى كل الملفات", "All files access"), tr("لإتلاف المجلدات والمصغّرات وسلة المحذوفات والمساحة الفارغة.", "To shred folders, thumbnails, the recycle bin and free space.")) {
+            if (!com.ahmed.shield.BuildConfig.PLAY) AccessLine(allFiles, tr("الوصول إلى كل الملفات", "All files access"), tr("لإتلاف المجلدات والمصغّرات وسلة المحذوفات والمساحة الفارغة.", "To shred folders, thumbnails, the recycle bin and free space.")) {
                 ctx.startActivity(
                     Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${ctx.packageName}"))
                 )
@@ -119,7 +119,7 @@ fun ShredScreen() {
             }
         }
 
-        DeepCleanCard(allFiles && !busy, passes, ask = { pending = it }, say = { note = it })
+        if (!com.ahmed.shield.BuildConfig.PLAY) DeepCleanCard(allFiles && !busy, passes, ask = { pending = it }, say = { note = it })
 
         SectionCard(tr("عدد مرات الكتابة", "Overwrite passes")) {
             listOf(1 to tr("مرة واحدة (كافية لذاكرة الجوال)", "Once (enough for phone storage)"), 3 to tr("3 مرات (أبطأ)", "3 times (slower)")).forEach { (n, label) ->
@@ -147,17 +147,19 @@ fun ShredScreen() {
 
         SectionCard(tr("الملفات", "Files")) {
             ShredButton(tr("اختيار ملفات وإتلافها", "Choose files and shred them"), !busy) { pickFiles.launch(arrayOf("*/*")) }
-            ShredButton(tr("اختيار مجلد وإتلافه بالكامل", "Choose a folder and shred all of it"), !busy && allFiles) { pickFolder.launch(null) }
+            if (!com.ahmed.shield.BuildConfig.PLAY) {
+                ShredButton(tr("اختيار مجلد وإتلافه بالكامل", "Choose a folder and shred all of it"), !busy && allFiles) { pickFolder.launch(null) }
+            }
         }
 
         SectionCard(tr("النسخ المخفية", "Hidden copies")) {
-            ShredButton(tr("مصغّرات الصور والفيديو (thumbnails)", "Photo and video thumbnails"), !busy && allFiles) {
+            if (!com.ahmed.shield.BuildConfig.PLAY) ShredButton(tr("مصغّرات الصور والفيديو (thumbnails)", "Photo and video thumbnails"), !busy && allFiles) {
                 pending = Pending(
                     tr("إتلاف المصغّرات", "Shred thumbnails"),
                     tr("تُتلف نسخ الصور المصغّرة التي يحتفظ بها الجوال حتى بعد حذف الصور الأصلية. يعيد المعرض إنشاء مصغّرات الصور الموجودة تلقائيًا.", "Shreds the small copies of pictures the phone keeps even after the originals are deleted. The gallery recreates thumbnails for existing pictures automatically."),
                 ) { Shredder.shredThumbnails(ctx, passes) }
             }
-            ShredButton(tr("سلة المحذوفات (الصور المحذوفة مؤقتًا)", "Recycle bin (temporarily deleted photos)"), !busy && allFiles) {
+            if (!com.ahmed.shield.BuildConfig.PLAY) ShredButton(tr("سلة المحذوفات (الصور المحذوفة مؤقتًا)", "Recycle bin (temporarily deleted photos)"), !busy && allFiles) {
                 pending = Pending(
                     tr("إتلاف سلة المحذوفات", "Shred the recycle bin"),
                     tr("تُتلف نهائيًا الملفات الموجودة في سلة المحذوفات، ولن يمكن استعادتها منها.", "Permanently shreds the files in the recycle bin; they can no longer be restored from it."),
@@ -174,7 +176,7 @@ fun ShredScreen() {
             ShredButton(tr("الحافظة (النص المنسوخ)", "Clipboard (copied text)"), true) { note = Shredder.clearClipboard(ctx) }
         }
 
-        SectionCard(tr("المساحة الفارغة", "Free space")) {
+        if (!com.ahmed.shield.BuildConfig.PLAY) SectionCard(tr("المساحة الفارغة", "Free space")) {
             Text(
                 tr("الملفات التي حُذفت سابقًا بالطريقة العادية قد تبقى بقاياها في المساحة الفارغة. ", "Files deleted earlier the normal way can leave remnants in the free space. ") +
                     tr("هذا الخيار يملأ المساحة الفارغة ببيانات عشوائية ثم يحذفها. قد يستغرق وقتًا طويلًا، والجوال على الشاحن أفضل.", "This option fills the free space with random data, then deletes it. It can take a long time; keep the phone on the charger."),

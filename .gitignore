@@ -17,3 +17,8 @@ mvt/results/
 # private: phone logs, screenshots and the MVT report stay on this computer
 data/
 mvt/
+
+# Google Play upload key: never commit
+MobileShield/keystore.properties
+*.jks
+*.keystore

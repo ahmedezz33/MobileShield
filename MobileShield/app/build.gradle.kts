@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.ahmed.shield"
-    compileSdk = 34
+    compileSdk = 36
     ndkVersion = "26.3.11579264"
 
     defaultConfig {
@@ -24,13 +26,41 @@ android {
         }
     }
 
+    // Google Play upload key: kept out of git, in keystore.properties next to this project
+    val uploadProps = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { f ->
+        Properties().apply { f.inputStream().use { load(it) } }
+    }
+    signingConfigs {
+        if (uploadProps != null) create("upload") {
+            storeFile = rootProject.file(uploadProps.getProperty("storeFile"))
+            storePassword = uploadProps.getProperty("storePassword")
+            keyAlias = uploadProps.getProperty("keyAlias")
+            keyPassword = uploadProps.getProperty("keyPassword")
+        }
+    }
+
+    flavorDimensions += "store"
+    productFlavors {
+        // full: every feature, sideloaded from GitHub
+        create("full") {
+            dimension = "store"
+            buildConfigField("boolean", "PLAY", "false")
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        // play: Google Play edition, without SMS, call log and all-files access
+        create("play") {
+            dimension = "store"
+            targetSdk = 36
+            buildConfigField("boolean", "PLAY", "true")
+            signingConfig = signingConfigs.findByName("upload")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // personal sideload build: sign with the debug key
-            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -47,6 +77,7 @@ android {
         }
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
     composeOptions {
